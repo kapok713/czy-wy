@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人作品集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            soft: {
+              base: '#f7f9fa',
+              text: '#33383f',
+              muted: '#8892a0',
+              accent: '#94b8c9',
+              light: '#eef4f7'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .section-padding {
+        @apply py-20 md:py-28;
+      }
+      .card-shadow {
+        box-shadow: 0 12px 30px rgba(148,184,201,0.12);
+      }
+      .modal-shadow {
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      }
+      .card-img-wrap {
+        @apply w-full h-48 overflow-hidden;
+      }
+      .card-img {
+        @apply w-full h-full object-cover;
+      }
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-soft-base text-soft-text">
+  <header class="fixed w-full top-0 z-50 bg-soft-base/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-5 py-4 flex justify-between items-center">
+      <a href="#" class="text-xl font-semibold tracking-tight">Portfolio</a>
+      <nav class="hidden md:flex gap-8 text-sm text-soft-muted">
+        <a href="#hero" class="hover:text-soft-text transition-colors">首页</a>
+        <a href="#works" class="hover:text-soft-text transition-colors">作品</a>
+        <a href="#about" class="hover:text-soft-text transition-colors">关于</a>
+        <a href="#skills" class="hover:text-soft-text transition-colors">技能</a>
+        <a href="#timeline" class="hover:text-soft-text transition-colors">经历</a>
+        <a href="#contact" class="hover:text-soft-text transition-colors">联系</a>
+      </nav>
+      <a href="#contact" class="text-sm px-4 py-2 rounded-full border border-soft-accent text-soft-accent hover:bg-soft-accent hover:text-white transition-all">
+        联系我
+      </a>
+    </div>
+  </header>
+
+  <section id="hero" class="min-h-screen flex items-center section-padding pt-32">
+    <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-12 items-center">
+      <div class="space-y-8">
+        <div class="inline-block px-3 py-1 rounded-full bg-soft-light text-soft-accent text-sm">
+          数字媒体创作者
+        </div>
+        <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight tracking-tight">
+          你好，我是<span class="text-soft-accent">陈芷瑶</span>
+        </h1>
+        <p class="text-soft-muted text-lg max-w-lg">
+          专注视觉设计、动态影像与交互作品创作，以细腻的视觉语言传递想法，擅长文化主题短片、IP 视觉与网页设计。
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#works" class="px-6 py-3 rounded-full bg-soft-accent text-white hover:opacity-90 transition">
+            浏览作品
+          </a>
+          <a href="#contact" class="px-6 py-3 rounded-full border border-soft-muted hover:border-soft-accent hover:text-soft-accent transition">
+            发起合作
+          </a>
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <div class="w-72 h-72 rounded-full bg-soft-light flex items-center justify-center overflow-hidden card-shadow">
+          <img src="touxiang.jpg" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="works" class="section-padding bg-white">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="text-center mb-16 space-y-3">
+        <h2 class="text-3xl font-semibold">作品案例</h2>
+        <p class="text-soft-muted">点击卡片查看项目详情</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8" id="workList">
+        <!-- 卡片会由 JS 渲染，不用手动写一堆 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 弹窗：媒体区域，图片 / 视频二选一 -->
+  <div id="workModal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/40 backdrop-blur-sm p-5">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto modal-shadow relative">
+      <button id="closeModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-soft-light flex items-center justify-center hover:bg-soft-accent hover:text-white transition z-10">
+        <i class="fa fa-times"></i>
+      </button>
+      <!-- 媒体容器 -->
+      <div id="modalMediaWrap" class="w-full aspect-video overflow-hidden bg-black">
+        <img id="modalImg" class="w-full h-full object-contain hidden" alt="详情图">
+        <video id="modalVideo" class="w-full h-full object-contain hidden" controls preload="metadata">
+          <source src="" type="video/mp4">
+        </video>
+      </div>
+      <div class="p-6 space-y-4">
+        <h3 id="modalTitle" class="text-xl font-semibold"></h3>
+        <p id="modalDesc" class="text-soft-muted"></p>
+        <div id="modalTags" class="flex flex-wrap gap-2"></div>
+        <a id="modalLink" href="#" target="_blank" class="inline-block px-5 py-2 rounded-full bg-soft-accent text-white text-sm hover:opacity-90">
+          查看项目链接
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <section id="about" class="section-padding">
+    <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <h2 class="text-3xl font-semibold mb-6">关于我</h2>
+        <div class="space-y-4 text-soft-muted">
+          <p>数字媒体方向学生，主攻影像创作、视觉设计与交互网页。长期围绕本土闽文化、汉字美学进行创作探索，喜欢用干净克制的视觉表达叙事。</p>
+          <p>擅长短片全流程：脚本、分镜、拍摄、后期、动态视觉；同时可以独立完成 UI 页面、IP 形象与文创视觉。</p>
+          <p>目标：做兼具美感、文化内涵与良好体验的数字作品。</p>
+        </div>
+      </div>
+      <div class="bg-white p-8 rounded-2xl card-shadow">
+        <h3 class="font-medium mb-4">自我定位</h3>
+        <ul class="space-y-3 text-soft-muted">
+          <li class="flex items-start gap-2"><i class="fa fa-check-circle text-soft-accent mt-1"></i> 影像创作者 & 动态设计师</li>
+          <li class="flex items-start gap-2"><i class="fa fa-check-circle text-soft-accent mt-1"></i> 网页 UI 与交互视觉</li>
+          <li class="flex items-start gap-2"><i class="fa fa-check-circle text-soft-accent mt-1"></i> 文化主题视觉策划</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="section-padding bg-white">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-semibold mb-3">技能与服务</h2>
+        <p class="text-soft-muted">技术栈与可承接方向</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-soft-light p-6 rounded-2xl">
+          <h3 class="font-medium mb-4">技术 & 设计能力</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">Premiere</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">After Effects</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">Blender</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">Figma</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">HTML/CSS</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">JS</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">PS / AI</span>
+          </div>
+        </div>
+        <div class="bg-soft-light p-6 rounded-2xl">
+          <h3 class="font-medium mb-4">可承接服务</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">短片制作</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">动态视觉</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">IP 设计</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">网页作品集</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">海报文创</span>
+            <span class="px-3 py-1 bg-white rounded-full text-sm text-soft-accent">分镜脚本</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline" class="section-padding">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-semibold mb-3">经历履历</h2>
+        <p class="text-soft-muted">时间线记录学习与项目历程</p>
+      </div>
+      <div class="border-l-2 border-soft-light ml-4 space-y-10">
+        <div class="relative pl-8">
+          <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-soft-accent"></div>
+          <div class="text-sm text-soft-accent">2022 — 至今</div>
+          <h3 class="font-medium mt-1">数字媒体技术专业学习</h3>
+          <p class="text-soft-muted mt-1">系统学习影视、交互、编程、视觉设计，持续产出文化主题创作项目。</p>
+        </div>
+        <div class="relative pl-8">
+          <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-soft-accent"></div>
+          <div class="text-sm text-soft-accent">2025 — 2026</div>
+          <h3 class="font-medium mt-1">闽文化汉字主题毕设项目</h3>
+          <p class="text-soft-muted mt-1">完成短片、IP、配套视觉体系，探索传统文化数字化表达。</p>
+        </div>
+        <div class="relative pl-8">
+          <div class="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-soft-accent"></div>
+          <div class="text-sm text-soft-accent">其他项目实践</div>
+          <h3 class="font-medium mt-1">各类视觉与影像项目</h3>
+          <p class="text-soft-muted mt-1">包含网页开发、动态 MV、文创设计、虚拟人视觉方案等。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section-padding bg-white">
+    <div class="max-w-6xl mx-auto px-5">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-semibold mb-3">联系我</h2>
+        <p class="text-soft-muted">欢迎交流、合作与咨询</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-soft-light flex items-center justify-center">
+              <i class="fa fa-envelope-o text-soft-accent"></i>
+            </div>
+            <div>
+              <div class="text-sm text-soft-muted">邮箱</div>
+              <div>xxx@example.com</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-soft-light flex items-center justify-center">
+              <i class="fa fa-github text-soft-accent"></i>
+            </div>
+            <div>
+              <div class="text-sm text-soft-muted">社交平台</div>
+              <div>GitHub / 其他主页</div>
+            </div>
+          </div>
+        </div>
+        <form class="space-y-4">
+          <input type="text" placeholder="你的名字" class="w-full px-4 py-3 rounded-xl bg-soft-light outline-none focus:ring-2 focus:ring-soft-accent/50">
+          <input type="email" placeholder="邮箱" class="w-full px-4 py-3 rounded-xl bg-soft-light outline-none focus:ring-2 focus:ring-soft-accent/50">
+          <textarea rows="4" placeholder="留言内容" class="w-full px-4 py-3 rounded-xl bg-soft-light outline-none focus:ring-2 focus:ring-soft-accent/50"></textarea>
+          <button type="submit" class="px-6 py-3 rounded-full bg-soft-accent text-white hover:opacity-90 transition">发送消息</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-10 bg-soft-light">
+    <div class="max-w-6xl mx-auto px-5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-sm text-soft-muted">© 2026 Portfolio. All rights reserved.</div>
+      <div class="flex gap-5 text-soft-accent">
+        <a href="#"><i class="fa fa-github fa-lg"></i></a>
+        <a href="#"><i class="fa fa-dribbble fa-lg"></i></a>
+        <a href="#"><i class="fa fa-instagram fa-lg"></i></a>
+      </div>
+      <a href="#hero" class="text-sm text-soft-muted hover:text-soft-accent">回到顶部</a>
+    </div>
+  </footer>
+
+  <script>
+    const workData = [
+      {
+        title: "符号插图 一",
+        desc: "手绘草图再通过AI产生完整的插图。",
+        tags: ["插图", "符号设计", "图生图"],
+        img: "hua1.png",
+        videoSrc: null, // 有视频就填，没有填 null
+        link: "#"
+      },
+      {
+        title: "符号插图 二",
+        desc: "手绘草图再通过AI产生完整的插图。",
+        tags: ["插图", "符号设计", "图生图"],
+        img: "hua2.png",
+        videoSrc: null,
+        link: "#"
+      },
+      {
+        title: "符号插图 三",
+        desc: "手绘草图再通过AI产生完整的插图。",
+        tags: ["插图", "符号设计", "图生图"],
+        img: "hua3.png",
+        videoSrc: null,
+        link: "#"
+      },
+      {
+        title: "虚拟人形象设定",
+        desc: "数字虚拟人角色造型、人设、配色、分镜方案，用于文化短片出镜角色。",
+        tags: ["角色", "CG", "人设"],
+        img: "xuniren.png",
+        videoSrc: null,
+        link: "#"
+      },
+      {
+        title: "虚拟人偶设计",
+        desc: "数字虚拟人角色造型、服装、用于海报生成",
+        tags: ["AI角色", "虚拟人", "服装"],
+        img: "renou1.png",
+        videoSrc: null,
+        link: "#"
+      },
+      {
+        title: "虚拟人偶海报",
+        desc: "数字虚拟人角色造型、服装、用于海报生成。",
+        tags: ["AI角色", "虚拟人", "服装"],
+        img: "renou2.png",
+        videoSrc: null,
+        link: "#"
+      },
+      {
+        title: "AI音乐MV",
+        desc: "以虚拟人为主角的音乐短片。",
+        tags: ["虚拟人", "音乐", "MV"],
+        img: "yinyueMV.png",
+        videoSrc: "yinyueMV.mp4",
+        link: "#"
+      },
+      {
+        title: "虚拟人产品广告",
+        desc: "以虚拟人为主的广告短片。。",
+        tags: ["虚拟人", "广告", "MV"],
+        img: "xnrgg.png",
+        videoSrc: "xnrgg.mp4",
+        link: "#"
+      },
+      {
+        title: "叙事AI短片",
+        desc: "AI生成的茶会叙事短片",
+        tags: ["叙事短片", "AI", "故事"],
+        img: "chahui.png",
+        videoSrc: "chahui.mp4",
+        link: "#"
+      }
+    ];
+
+    const workList = document.getElementById("workList");
+    const modal = document.getElementById("workModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalTags = document.getElementById("modalTags");
+    const modalImg = document.getElementById("modalImg");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalLink = document.getElementById("modalLink");
+    const closeModal = document.getElementById("closeModal");
+
+    // 渲染卡片
+    workData.forEach((data, idx) => {
+      const card = document.createElement("div");
+      card.className = "work-card group rounded-2xl overflow-hidden bg-soft-light card-shadow hover:-translate-y-1 transition-all duration-300 cursor-pointer";
+      card.dataset.index = idx;
+      card.innerHTML = `
+        <div class="card-img-wrap">
+          <img class="card-img" src="${data.img}" alt="${data.title}">
+        </div>
+        <div class="p-5 space-y-3">
+          <h3 class="font-medium">${data.title}</h3>
+          <p class="text-sm text-soft-muted">${data.desc}</p>
+          <div class="flex flex-wrap gap-2">
+            ${data.tags.map(t => `<span class="text-xs px-2 py-1 rounded bg-white text-soft-accent">${t}</span>`).join("")}
+          </div>
+        </div>
+      `;
+      card.addEventListener("click", () => openModal(data));
+      workList.appendChild(card);
+    })
+
+    function openModal(data) {
+      modalTitle.innerText = data.title;
+      modalDesc.innerText = data.desc;
+      modalLink.href = data.link;
+      modalTags.innerHTML = "";
+      data.tags.forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "text-xs px-2 py-1 rounded bg-soft-light text-soft-accent";
+        span.innerText = tag;
+        modalTags.appendChild(span);
+      })
+
+      // 切换媒体
+      if (data.videoSrc) {
+        modalImg.classList.add("hidden");
+        modalVideo.classList.remove("hidden");
+        modalVideo.querySelector("source").src = data.videoSrc;
+        modalVideo.load();
+      } else {
+        modalVideo.classList.add("hidden");
+        modalImg.classList.remove("hidden");
+        modalImg.src = data.img;
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModalFn() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      // 停止视频
+      modalVideo.pause();
+      modalVideo.querySelector("source").src = "";
+      modalVideo.load();
+    }
+
+    closeModal.addEventListener("click", closeModalFn);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModalFn();
+    })
+  </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
